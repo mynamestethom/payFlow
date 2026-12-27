@@ -4,6 +4,7 @@ import com.example.payFlow.dto.CreateUserRequest;
 import com.example.payFlow.dto.UserResponse;
 import com.example.payFlow.model.User;
 import com.example.payFlow.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,7 +19,7 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping
-    public UserResponse createUser(@RequestBody CreateUserRequest request){
+    public UserResponse createUser(@Valid @RequestBody CreateUserRequest request){
         User user = userService.createUser(request);
         return userService.toResponse(user);
     }
