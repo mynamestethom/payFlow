@@ -6,6 +6,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,12 +15,12 @@ import java.util.Map;
 public class GlobalExceptionHandler{
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    ResponseEntity<Map<String, String>> handleValidationException(MethodArgumentNotValidException ex){
-        Map<String, String> errors = new HashMap<>();
+    ResponseEntity<Map<String, List<String>>> handleValidationException(MethodArgumentNotValidException ex){
+        Map<String, List<String>> errors = new HashMap<>();
         List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
 
         for (FieldError fieldError : fieldErrors){
-            errors.put(fieldError.getField(), fieldError.getDefaultMessage());
+            errors.computeIfAbsent(fieldError.getField(), key -> new ArrayList<>()).add(fieldError.getDefaultMessage());
         }
 
         return ResponseEntity.badRequest().body(errors);
