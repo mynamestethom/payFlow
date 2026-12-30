@@ -2,8 +2,10 @@ package com.example.payFlow.service;
 
 import com.example.payFlow.dto.CreateUserRequest;
 import com.example.payFlow.dto.UserResponse;
+import com.example.payFlow.exception.EmailAlreadyExistsException;
 import com.example.payFlow.model.User;
 import com.example.payFlow.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,9 +18,14 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
 
-    public User createUser(CreateUserRequest request){
-        User user = new User();
+    @Transactional
+    public User createUser(CreateUserRequest request) {
 
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new EmailAlreadyExistsException("User with this email already exists");
+        }
+
+        User user = new User();
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -26,7 +33,7 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    public UserResponse toResponse(User user){
+    public UserResponse toResponse(User user) {
 
         UserResponse userResponse = new UserResponse();
 

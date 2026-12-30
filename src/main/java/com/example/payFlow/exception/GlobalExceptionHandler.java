@@ -1,5 +1,8 @@
 package com.example.payFlow.exception;
 
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -25,5 +28,30 @@ public class GlobalExceptionHandler{
 
         return ResponseEntity.badRequest().body(errors);
     }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    ResponseEntity<Map<String, String>> handleEmailAlreadyExistsException(EmailAlreadyExistsException ex){
+        Map<String, String> emailError = Map.of("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(emailError);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<Map<String, String>> handleDataIntegrityViolationException(DataIntegrityViolationException ex){
+        Throwable cause = ex.getCause();
+        Map<String, String> error;
+        while(cause != null){
+            if( cause instanceof ConstraintViolationException constViolEx) {
+                if ("uk_users_email".equals(constViolEx.getConstraintName())) {
+                    error = Map.of("message", "User with this email already exists");
+                    return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+                }
+
+            }
+            cause = cause.getCause();
+        }
+        error = Map.of("message", "Internal server error");
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
+
 
 }
