@@ -16,6 +16,13 @@ import java.time.Instant;
 @Table(name = "accounts")
 public class Account {
 
+    protected Account(){};
+
+    public Account(User owner, CurrencyCode currencyCode){
+        this.owner = owner;
+        this.currency = currencyCode;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -23,7 +30,6 @@ public class Account {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
-
 
     @NotNull
     @PositiveOrZero

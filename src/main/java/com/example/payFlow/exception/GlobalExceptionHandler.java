@@ -53,5 +53,11 @@ public class GlobalExceptionHandler{
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
     }
 
+    @ExceptionHandler(UserNotFoundException.class)
+    ResponseEntity<Map<String, String>> handleUserNotFoundException(UserNotFoundException ex){
+        Map<String, String> userError = Map.of("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(userError);
+    }
+
 
 }

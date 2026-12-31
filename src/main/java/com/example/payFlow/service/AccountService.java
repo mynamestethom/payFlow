@@ -1,0 +1,49 @@
+package com.example.payFlow.service;
+
+import com.example.payFlow.dto.AccountResponse;
+import com.example.payFlow.dto.CreateAccountRequest;
+import com.example.payFlow.exception.UserNotFoundException;
+import com.example.payFlow.model.Account;
+import com.example.payFlow.model.User;
+import com.example.payFlow.model.enums.CurrencyCode;
+import com.example.payFlow.repository.AccountRepository;
+import com.example.payFlow.repository.UserRepository;
+import org.springframework.transaction.annotation.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class AccountService {
+
+    private final AccountRepository accountRepository;
+    private final UserRepository userRepository;
+
+    @Transactional
+    public AccountResponse createAccount(CreateAccountRequest request){
+
+        Long ownerId = request.getOwnerId();
+        User owner = userRepository.findById(ownerId).orElseThrow(
+                () -> new UserNotFoundException("User not found")
+        );
+
+        CurrencyCode currency = request.getCurrency();
+        Account account = new Account(owner, currency);
+
+        accountRepository.save(account);
+
+        return toResponse(account);
+    }
+
+    private AccountResponse toResponse(Account account) {
+        AccountResponse response = new AccountResponse();
+
+        response.setId(account.getId());
+        response.setOwnerId(account.getOwner().getId());
+        response.setBalance(account.getBalance());
+        response.setCurrency(account.getCurrency());
+        response.setStatus(account.getStatus());
+        response.setCreatedAt(account.getCreatedAt());
+        return response;
+    }
+}
