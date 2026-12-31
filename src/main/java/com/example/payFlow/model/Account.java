@@ -16,7 +16,7 @@ import java.time.Instant;
 @Table(name = "accounts")
 public class Account {
 
-    protected Account(){};
+    protected Account(){}
 
     public Account(User owner, CurrencyCode currencyCode){
         this.owner = owner;

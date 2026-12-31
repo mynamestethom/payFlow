@@ -2,6 +2,7 @@ package com.example.payFlow.service;
 
 import com.example.payFlow.dto.AccountResponse;
 import com.example.payFlow.dto.CreateAccountRequest;
+import com.example.payFlow.exception.AccountNotFoundException;
 import com.example.payFlow.exception.UserNotFoundException;
 import com.example.payFlow.model.Account;
 import com.example.payFlow.model.User;
@@ -11,6 +12,10 @@ import com.example.payFlow.repository.UserRepository;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+import static java.util.stream.Collectors.toList;
 
 @Service
 @RequiredArgsConstructor
@@ -30,9 +35,32 @@ public class AccountService {
         CurrencyCode currency = request.getCurrency();
         Account account = new Account(owner, currency);
 
-        accountRepository.save(account);
+        Account savedAccount = accountRepository.save(account);
+        return toResponse(savedAccount);
+    }
+
+
+    @Transactional(readOnly = true)
+    public AccountResponse getAccountById(Long accountId){
+
+        Account account = accountRepository.findById(accountId).orElseThrow(
+                () -> new AccountNotFoundException("Account not found")
+        );
 
         return toResponse(account);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AccountResponse> getAccountsByOwnerId(Long ownerId){
+
+        if(!userRepository.existsById(ownerId)){
+            throw new UserNotFoundException("User not found");
+        }
+
+        List<Account> accountList = accountRepository.findAllByOwnerId(ownerId);
+        return accountList.stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     private AccountResponse toResponse(Account account) {

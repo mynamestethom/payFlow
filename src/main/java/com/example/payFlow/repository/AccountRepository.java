@@ -11,5 +11,6 @@ import java.util.List;
 public interface AccountRepository extends JpaRepository<Account, Long> {
     List<Account> findAllByOwnerId(Long ownerId);
 
+
     boolean existsByOwnerIdAndCurrency(Long ownerId, CurrencyCode currencyCode);
 }

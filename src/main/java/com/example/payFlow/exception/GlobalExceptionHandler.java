@@ -60,4 +60,11 @@ public class GlobalExceptionHandler{
     }
 
 
+    @ExceptionHandler(AccountNotFoundException.class)
+    ResponseEntity<Map<String, String>> handleAccountNotFoundException(AccountNotFoundException ex){
+        Map<String, String> accountError = Map.of("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(accountError);
+    }
+
+
 }
