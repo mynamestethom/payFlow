@@ -1,6 +1,7 @@
 package com.example.payFlow.model;
 
 import com.example.payFlow.exception.InvalidAccountStatusException;
+import com.example.payFlow.exception.NonZeroBalanceException;
 import com.example.payFlow.model.enums.AccountStatus;
 import com.example.payFlow.model.enums.CurrencyCode;
 import jakarta.persistence.*;
@@ -63,6 +64,18 @@ public class Account {
         }else{
             throw new InvalidAccountStatusException("Only blocked accounts can be activated");
         }
+    }
+
+    public void close(){
+        if( this.status != AccountStatus.ACTIVE ){
+            throw new InvalidAccountStatusException("Only active accounts can be closed");
+        }
+
+        if( this.balance.compareTo(BigDecimal.ZERO) != 0 ){
+            throw new NonZeroBalanceException("Cannot close an account with a non-zero balance");
+        }
+
+        this.status = AccountStatus.CLOSED;
     }
 
 }

@@ -72,5 +72,10 @@ public class GlobalExceptionHandler{
         return ResponseEntity.status(HttpStatus.CONFLICT).body(accountError);
     }
 
+    @ExceptionHandler(NonZeroBalanceException.class)
+    ResponseEntity<Map<String, String>> handleNonZeroBalanceException(NonZeroBalanceException ex){
+        Map<String, String> balanceError = Map.of("message", ex.getMessage());
+        return ResponseEntity.ok().body(balanceError);
+    }
 
 }

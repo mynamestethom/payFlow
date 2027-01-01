@@ -45,4 +45,8 @@ public class AccountController {
         return ResponseEntity.ok().body(accountService.unblockAccount(id));
     }
 
+    @PatchMapping("/{id}/close")
+    public ResponseEntity<AccountResponse> closeAccount(@PathVariable Long id){
+        return ResponseEntity.ok().body(accountService.closeAccount(id));
+    }
 }

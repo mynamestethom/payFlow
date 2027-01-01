@@ -73,6 +73,13 @@ public class AccountService {
         return toResponse(account);
     }
 
+    @Transactional
+    public AccountResponse closeAccount(Long accountId){
+        Account account = findAccountById(accountId);
+        account.close();
+        return toResponse(account);
+    }
+
     private Account findAccountById(Long accountId){
         return accountRepository.findById(accountId).orElseThrow(
                 () -> new AccountNotFoundException("Account not found")
