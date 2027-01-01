@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/accounts")
@@ -25,17 +27,22 @@ public class AccountController {
 
     @GetMapping("/{id}")
     public ResponseEntity<AccountResponse> getAccountById(@PathVariable Long id){
-        return ResponseEntity.status(HttpStatus.OK).body(accountService.getAccountById(id));
+        return ResponseEntity.ok().body(accountService.getAccountById(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<AccountResponse>> getAccountsByOwnerId(@RequestParam Long ownerId){
+        return ResponseEntity.ok().body(accountService.getAccountsByOwnerId(ownerId));
     }
 
     @PatchMapping("/{id}/block")
     public ResponseEntity<AccountResponse> blockAccount(@PathVariable Long id){
-        return ResponseEntity.status(HttpStatus.OK).body(accountService.blockAccount(id));
+        return ResponseEntity.ok().body(accountService.blockAccount(id));
     }
 
     @PatchMapping("/{id}/unblock")
     public ResponseEntity<AccountResponse> unblockAccount(@PathVariable Long id){
-        return ResponseEntity.status(HttpStatus.OK).body(accountService.unblockAccount(id));
+        return ResponseEntity.ok().body(accountService.unblockAccount(id));
     }
 
 }

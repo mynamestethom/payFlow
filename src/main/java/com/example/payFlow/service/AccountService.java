@@ -15,8 +15,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-import static java.util.stream.Collectors.toList;
-
 @Service
 @RequiredArgsConstructor
 public class AccountService {
@@ -42,10 +40,7 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public AccountResponse getAccountById(Long accountId){
-
-        Account account = accountRepository.findById(accountId).orElseThrow(
-                () -> new AccountNotFoundException("Account not found")
-        );
+        Account account = findAccountById(accountId);
 
         return toResponse(account);
     }
@@ -65,9 +60,7 @@ public class AccountService {
 
     @Transactional
     public AccountResponse blockAccount(Long accountId){
-        Account account = accountRepository.findById(accountId).orElseThrow(
-                () -> new AccountNotFoundException("Account not found")
-        );
+        Account account = findAccountById(accountId);
 
         account.block();
         return toResponse(account);
@@ -75,12 +68,15 @@ public class AccountService {
 
     @Transactional
     public AccountResponse unblockAccount(Long accountId){
-        Account account = accountRepository.findById(accountId).orElseThrow(
-                () -> new AccountNotFoundException("Account not found")
-        );
-
+        Account account = findAccountById(accountId);
         account.unblock();
         return toResponse(account);
+    }
+
+    private Account findAccountById(Long accountId){
+        return accountRepository.findById(accountId).orElseThrow(
+                () -> new AccountNotFoundException("Account not found")
+        );
     }
 
     private AccountResponse toResponse(Account account) {
