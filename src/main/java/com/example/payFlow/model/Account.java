@@ -57,4 +57,12 @@ public class Account {
         }
     }
 
+    public void unblock(){
+        if(this.status == AccountStatus.BLOCKED){
+            this.status = AccountStatus.ACTIVE;
+        }else{
+            throw new InvalidAccountStatusException("Only blocked accounts can be activated");
+        }
+    }
+
 }

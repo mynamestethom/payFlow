@@ -33,4 +33,9 @@ public class AccountController {
         return ResponseEntity.status(HttpStatus.OK).body(accountService.blockAccount(id));
     }
 
+    @PatchMapping("/{id}/unblock")
+    public ResponseEntity<AccountResponse> unblockAccount(@PathVariable Long id){
+        return ResponseEntity.status(HttpStatus.OK).body(accountService.unblockAccount(id));
+    }
+
 }
