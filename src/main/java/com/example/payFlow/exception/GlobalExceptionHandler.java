@@ -66,5 +66,11 @@ public class GlobalExceptionHandler{
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(accountError);
     }
 
+    @ExceptionHandler(InvalidAccountStatusException.class)
+    ResponseEntity<Map<String, String>> handleInvalidAccountStatusException(InvalidAccountStatusException ex){
+        Map<String, String> accountError = Map.of("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(accountError);
+    }
+
 
 }

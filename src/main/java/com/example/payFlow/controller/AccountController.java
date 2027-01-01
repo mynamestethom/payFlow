@@ -28,6 +28,9 @@ public class AccountController {
         return ResponseEntity.status(HttpStatus.OK).body(accountService.getAccountById(id));
     }
 
-
+    @PatchMapping("/{id}/block")
+    public ResponseEntity<AccountResponse> blockAccount(@PathVariable Long id){
+        return ResponseEntity.status(HttpStatus.OK).body(accountService.blockAccount(id));
+    }
 
 }

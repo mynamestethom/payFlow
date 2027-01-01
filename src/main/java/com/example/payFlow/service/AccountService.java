@@ -63,6 +63,16 @@ public class AccountService {
                 .toList();
     }
 
+    @Transactional
+    public AccountResponse blockAccount(Long accountId){
+        Account account = accountRepository.findById(accountId).orElseThrow(
+                () -> new AccountNotFoundException("Account not found")
+        );
+
+        account.block();
+        return toResponse(account);
+    }
+
     private AccountResponse toResponse(Account account) {
         AccountResponse response = new AccountResponse();
 

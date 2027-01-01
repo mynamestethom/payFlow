@@ -1,5 +1,6 @@
 package com.example.payFlow.model;
 
+import com.example.payFlow.exception.InvalidAccountStatusException;
 import com.example.payFlow.model.enums.AccountStatus;
 import com.example.payFlow.model.enums.CurrencyCode;
 import jakarta.persistence.*;
@@ -47,5 +48,13 @@ public class Account {
     @Enumerated(EnumType.STRING)
     @Column(length = 3, nullable = false)
     private CurrencyCode currency;
+
+    public void block(){
+        if(this.status == AccountStatus.ACTIVE){
+            this.status = AccountStatus.BLOCKED;
+        }else{
+            throw new InvalidAccountStatusException("Only active accounts can be blocked");
+        }
+    }
 
 }
