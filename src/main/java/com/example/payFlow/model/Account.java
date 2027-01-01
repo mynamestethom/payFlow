@@ -82,7 +82,7 @@ public class Account {
 
     public void deposit(BigDecimal amount) {
 
-        if (this.status != AccountStatus.ACTIVE) {
+        if (status != AccountStatus.ACTIVE) {
             throw new InvalidAccountStatusException("Deposits are only allowed for active accounts");
         }
 
@@ -95,6 +95,23 @@ public class Account {
         }
 
         this.balance = newBalance;
+    }
+
+    public void withdraw(BigDecimal amount){
+
+        if (status != AccountStatus.ACTIVE) {
+            throw new InvalidAccountStatusException("Withdrawals are only allowed from active accounts");
+        }
+
+        validateAmount(amount);
+
+        BigDecimal funds = this.balance;
+
+        if(funds.compareTo(amount) < 0){
+            throw new InsufficientFundsException("Insufficient funds");
+        }
+
+        this.balance = funds.subtract(amount);
     }
 
     private static void validateAmount(BigDecimal amount) {

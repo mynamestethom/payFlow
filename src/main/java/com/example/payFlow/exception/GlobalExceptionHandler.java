@@ -90,4 +90,9 @@ public class GlobalExceptionHandler{
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(amountError);
     }
 
+    @ExceptionHandler(InsufficientFundsException.class)
+    ResponseEntity<Map<String, String>> handleInsufficientFundsException(InsufficientFundsException ex){
+        Map<String, String> foundsError = Map.of("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(foundsError);
+    }
 }

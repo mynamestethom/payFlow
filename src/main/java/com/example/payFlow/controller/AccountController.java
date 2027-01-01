@@ -4,6 +4,7 @@ package com.example.payFlow.controller;
 import com.example.payFlow.dto.AccountResponse;
 import com.example.payFlow.dto.CreateAccountRequest;
 import com.example.payFlow.dto.DepositRequest;
+import com.example.payFlow.dto.WithdrawalRequest;
 import com.example.payFlow.service.AccountService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,11 @@ public class AccountController {
     @PostMapping("/{id}/deposit")
     public ResponseEntity<AccountResponse> depositToAccount(@PathVariable Long id, @Valid @RequestBody DepositRequest request){
         return ResponseEntity.ok().body(accountService.depositToAccount(id, request));
+    }
+
+    @PostMapping("/{id}/withdraw")
+    public ResponseEntity<AccountResponse> withdrawToAccount(@PathVariable Long id, @Valid @RequestBody WithdrawalRequest request){
+        return ResponseEntity.ok().body(accountService.withdrawFromAccount(id, request));
     }
 
     @GetMapping("/{id}")
