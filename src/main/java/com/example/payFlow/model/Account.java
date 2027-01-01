@@ -1,7 +1,6 @@
 package com.example.payFlow.model;
 
-import com.example.payFlow.exception.InvalidAccountStatusException;
-import com.example.payFlow.exception.NonZeroBalanceException;
+import com.example.payFlow.exception.*;
 import com.example.payFlow.model.enums.AccountStatus;
 import com.example.payFlow.model.enums.CurrencyCode;
 import jakarta.persistence.*;
@@ -18,9 +17,12 @@ import java.time.Instant;
 @Table(name = "accounts")
 public class Account {
 
-    protected Account(){}
+    private static final BigDecimal MAX_BALANCE = new BigDecimal("99999999999999999.99");
 
-    public Account(User owner, CurrencyCode currencyCode){
+    protected Account() {
+    }
+
+    public Account(User owner, CurrencyCode currencyCode) {
         this.owner = owner;
         this.currency = currencyCode;
     }
@@ -50,32 +52,64 @@ public class Account {
     @Column(length = 3, nullable = false)
     private CurrencyCode currency;
 
-    public void block(){
-        if(this.status == AccountStatus.ACTIVE){
+    public void block() {
+        if (this.status == AccountStatus.ACTIVE) {
             this.status = AccountStatus.BLOCKED;
-        }else{
+        } else {
             throw new InvalidAccountStatusException("Only active accounts can be blocked");
         }
     }
 
-    public void unblock(){
-        if(this.status == AccountStatus.BLOCKED){
+    public void unblock() {
+        if (this.status == AccountStatus.BLOCKED) {
             this.status = AccountStatus.ACTIVE;
-        }else{
+        } else {
             throw new InvalidAccountStatusException("Only blocked accounts can be activated");
         }
     }
 
-    public void close(){
-        if( this.status != AccountStatus.ACTIVE ){
+    public void close() {
+        if (this.status != AccountStatus.ACTIVE) {
             throw new InvalidAccountStatusException("Only active accounts can be closed");
         }
 
-        if( this.balance.compareTo(BigDecimal.ZERO) != 0 ){
+        if (this.balance.compareTo(BigDecimal.ZERO) != 0) {
             throw new NonZeroBalanceException("Cannot close an account with a non-zero balance");
         }
 
         this.status = AccountStatus.CLOSED;
     }
+
+    public void deposit(BigDecimal amount) {
+
+        if (this.status != AccountStatus.ACTIVE) {
+            throw new InvalidAccountStatusException("Deposits are only allowed for active accounts");
+        }
+
+        validateAmount(amount);
+
+        BigDecimal newBalance = balance.add(amount);
+
+        if (newBalance.compareTo(MAX_BALANCE) > 0) {
+            throw new BalanceLimitExceededException("Account balance limit exceeded");
+        }
+
+        this.balance = newBalance;
+    }
+
+    private static void validateAmount(BigDecimal amount) {
+        if (amount == null) {
+            throw new InvalidAmountException("Amount is required");
+        }
+
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException("Amount must be greater than zero");
+        }
+
+        if (amount.scale() > 2) {
+            throw new InvalidAmountException("Amount must have at most two decimal places");
+        }
+    }
+
 
 }

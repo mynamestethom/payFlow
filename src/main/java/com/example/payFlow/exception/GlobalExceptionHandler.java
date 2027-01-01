@@ -78,4 +78,16 @@ public class GlobalExceptionHandler{
         return ResponseEntity.status(HttpStatus.CONFLICT).body(balanceError);
     }
 
+    @ExceptionHandler(BalanceLimitExceededException.class)
+    ResponseEntity<Map<String, String>> handleBalanceLimitExceededException(BalanceLimitExceededException ex){
+        Map<String, String> balanceError = Map.of("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(balanceError);
+    }
+
+    @ExceptionHandler(InvalidAmountException.class)
+    ResponseEntity<Map<String, String>> handleInvalidAmountException(InvalidAmountException ex){
+        Map<String, String> amountError = Map.of("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(amountError);
+    }
+
 }
