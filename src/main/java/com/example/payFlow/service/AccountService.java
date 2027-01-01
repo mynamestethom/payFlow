@@ -2,6 +2,7 @@ package com.example.payFlow.service;
 
 import com.example.payFlow.dto.AccountResponse;
 import com.example.payFlow.dto.CreateAccountRequest;
+import com.example.payFlow.dto.DepositRequest;
 import com.example.payFlow.exception.AccountNotFoundException;
 import com.example.payFlow.exception.UserNotFoundException;
 import com.example.payFlow.model.Account;
@@ -79,6 +80,14 @@ public class AccountService {
         account.close();
         return toResponse(account);
     }
+
+    @Transactional
+    public AccountResponse depositToAccount(Long accountId, DepositRequest request){
+        Account account = findAccountById(accountId);
+        account.deposit(request.getAmount());
+        return toResponse(account);
+    }
+
 
     private Account findAccountById(Long accountId){
         return accountRepository.findById(accountId).orElseThrow(

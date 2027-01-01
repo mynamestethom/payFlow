@@ -3,6 +3,7 @@ package com.example.payFlow.controller;
 
 import com.example.payFlow.dto.AccountResponse;
 import com.example.payFlow.dto.CreateAccountRequest;
+import com.example.payFlow.dto.DepositRequest;
 import com.example.payFlow.service.AccountService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,11 @@ public class AccountController {
     @PostMapping
     public ResponseEntity<AccountResponse> createAccount(@Valid @RequestBody CreateAccountRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(accountService.createAccount(request));
+    }
+
+    @PostMapping("/{id}/deposit")
+    public ResponseEntity<AccountResponse> depositToAccount(@PathVariable Long id, @Valid @RequestBody DepositRequest request){
+        return ResponseEntity.ok().body(accountService.depositToAccount(id, request));
     }
 
     @GetMapping("/{id}")
@@ -49,4 +55,5 @@ public class AccountController {
     public ResponseEntity<AccountResponse> closeAccount(@PathVariable Long id){
         return ResponseEntity.ok().body(accountService.closeAccount(id));
     }
+
 }
